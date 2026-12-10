@@ -22,7 +22,7 @@ jobs:
       - name: Build release
         run: cargo build --release
 
-      - name: Smoke: contract lifecycle over a real socket
+      - name: "Smoke: contract lifecycle over a real socket"
         run: |
           BIN=target/release/clonecraft
           $BIN --version
@@ -46,7 +46,7 @@ jobs:
           curl -s -D - http://127.0.0.1:7799/api/products/1 | grep -qi 'x-clonecraft-source: recorded'
           curl -s -D - http://127.0.0.1:7799/api/products/99 | grep -qi 'x-clonecraft-source: template'
           curl -s -D - http://127.0.0.1:7799/nowhere | grep -qi 'x-clonecraft-source: miss'
-          kill %1
+          pkill -f 'clonecraft serve' || true
 
   static-aarch64:
     runs-on: ubuntu-latest
