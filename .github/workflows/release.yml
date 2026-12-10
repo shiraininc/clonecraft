@@ -27,6 +27,14 @@ jobs:
       - name: Build static x86_64
         run: cross build --release --target x86_64-unknown-linux-musl
 
+      - name: Smoke the freshly built x86_64 binary
+        run: |
+          target/x86_64-unknown-linux-musl/release/clonecraft --version
+          target/x86_64-unknown-linux-musl/release/clonecraft --help > /dev/null
+
+      - name: Stage x86_64 asset outside target/
+        run: cp target/x86_64-unknown-linux-musl/release/clonecraft clonecraft-linux-x86_64
+
       # cross keeps host-side proc-macro dylibs in target/release; rebuilding a
       # second musl target over the same dir can strand dylibs built for the
       # previous image's host. Start the aarch64 build from a clean slate.
@@ -36,17 +44,14 @@ jobs:
       - name: Build static aarch64
         run: cross build --release --target aarch64-unknown-linux-musl
 
-      - name: Smoke the freshly built x86_64 binary
-        run: |
-          target/x86_64-unknown-linux-musl/release/clonecraft --version
-          target/x86_64-unknown-linux-musl/release/clonecraft --help > /dev/null
+      - name: Stage aarch64 asset outside target/
+        run: cp target/aarch64-unknown-linux-musl/release/clonecraft clonecraft-linux-aarch64
 
-      - name: Stage release assets
+      - name: Checksum and list release assets
         run: |
-          cp target/x86_64-unknown-linux-musl/release/clonecraft clonecraft-linux-x86_64
-          cp target/aarch64-unknown-linux-musl/release/clonecraft clonecraft-linux-aarch64
           sha256sum clonecraft-linux-x86_64 clonecraft-linux-aarch64 > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          ls -la clonecraft-linux-*
 
       - name: Publish to GitHub Release
         uses: softprops/action-gh-release@v2
