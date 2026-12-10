@@ -24,7 +24,7 @@ jobs:
 
       - name: "Smoke: contract lifecycle over a real socket"
         run: |
-          BIN=target/release/clonecraft
+          BIN="$PWD/target/release/clonecraft"
           $BIN --version
           $BIN --help > /dev/null
           # record -> serve -> verified answers, exactly the README quick start

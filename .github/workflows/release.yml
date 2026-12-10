@@ -27,6 +27,12 @@ jobs:
       - name: Build static x86_64
         run: cross build --release --target x86_64-unknown-linux-musl
 
+      # cross keeps host-side proc-macro dylibs in target/release; rebuilding a
+      # second musl target over the same dir can strand dylibs built for the
+      # previous image's host. Start the aarch64 build from a clean slate.
+      - name: Clean target dir between cross invocations
+        run: rm -rf target
+
       - name: Build static aarch64
         run: cross build --release --target aarch64-unknown-linux-musl
 
