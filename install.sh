@@ -81,7 +81,17 @@ if [ -e "${BINDIR}/clonecraft" ] && [ ! -f "${BINDIR}/clonecraft" ]; then
     exit 1
 fi
 
-if [ -w "${BINDIR}" ] || [ -w "${PREFIX}" ] || [ -w "$(dirname "${BINDIR}")" ] 2>/dev/null; then
+# Writable check must look at the deepest EXISTING ancestor of BINDIR:
+# a fresh PREFIX (say ~/.local/bin) does not exist yet but can still be
+# created without any privileges.
+probe="${BINDIR}"
+while [ ! -d "${probe}" ]; do
+    parent=$(dirname "${probe}")
+    [ "${parent}" = "${probe}" ] && break
+    probe="${parent}"
+done
+
+if [ -w "${probe}" ]; then
     mkdir -p "${BINDIR}"
     install -m 0755 "${TMP}/${ASSET}" "${BINDIR}/clonecraft"
 else
