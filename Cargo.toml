@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/clonecraft-core",
+    "crates/clonecraft-capture",
+    "crates/clonecraft-db",
+    "crates/clonecraft-replay",
+    "crates/clonecraft-sync",
+    "crates/clonecraft-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "MIT OR Apache-2.0"
+authors = ["CloneCraft contributors"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+clonecraft-core = { path = "crates/clonecraft-core" }
+clonecraft-capture = { path = "crates/clonecraft-capture" }
+clonecraft-db = { path = "crates/clonecraft-db" }
+clonecraft-replay = { path = "crates/clonecraft-replay" }
+clonecraft-sync = { path = "crates/clonecraft-sync" }
+
+[profile.release]
+opt-level = 2
+lto = "thin"

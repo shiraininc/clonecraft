@@ -1,0 +1,14 @@
+[package]
+name = "clonecraft-capture"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Capture layer for CloneCraft: HAR ingestion and authorized site mirroring"
+
+[dependencies]
+clonecraft-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Blocking HTTP client with rustls TLS; used only by the mirror crawler.
+ureq = { version = "2", default-features = false, features = ["tls", "gzip"] }

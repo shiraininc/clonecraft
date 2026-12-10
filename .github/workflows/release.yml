@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: |
+            x86_64-unknown-linux-musl
+            aarch64-unknown-linux-musl
+
+      # The TLS stack (rustls/ring) contains C code, so musl targets need a
+      # real musl cross compiler; cross provides it via prebuilt images.
+      - name: Install cross
+        run: cargo install cross --locked
+
+      - name: Build static x86_64
+        run: cross build --release --target x86_64-unknown-linux-musl
+
+      - name: Build static aarch64
+        run: cross build --release --target aarch64-unknown-linux-musl
+
+      - name: Smoke the freshly built x86_64 binary
+        run: |
+          target/x86_64-unknown-linux-musl/release/clonecraft --version
+          target/x86_64-unknown-linux-musl/release/clonecraft --help > /dev/null
+
+      - name: Stage release assets
+        run: |
+          cp target/x86_64-unknown-linux-musl/release/clonecraft clonecraft-linux-x86_64
+          cp target/aarch64-unknown-linux-musl/release/clonecraft clonecraft-linux-aarch64
+          sha256sum clonecraft-linux-x86_64 clonecraft-linux-aarch64 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            clonecraft-linux-x86_64
+            clonecraft-linux-aarch64
+            SHA256SUMS.txt
+          generate_release_notes: true

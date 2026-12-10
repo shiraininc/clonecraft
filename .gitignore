@@ -1,0 +1,12 @@
+/target
+**/snapshots/
+**/mirror-out/
+**/clonecraft-live.log
+**/clonecraft-store.json
+**/clonecraft-contract.json
+*.clone
+*.pending.json
+*-state.json
+*-drift.jsonl
+.clonecraft-tmp
+.DS_Store

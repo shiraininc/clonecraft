@@ -1,0 +1,39 @@
+{
+  "name": "clonecraft",
+  "version": "0.1.0",
+  "description": "CloneCraft - live cloning of authorized systems: mirror a site, replay its API, snapshot its SQLite database, keep the clone in sync. Ships prebuilt static Linux binaries; zero dependencies.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shiraininc/clonecraft.git"
+  },
+  "bin": {
+    "clonecraft": "bin/clonecraft.js"
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "keywords": [
+    "clone",
+    "mirror",
+    "replay",
+    "har",
+    "sqlite",
+    "testing",
+    "staging",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=10"
+  }
+}

@@ -1,0 +1,11 @@
+[package]
+name = "clonecraft-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Shared domain types for CloneCraft: contracts, templates, diffs, masking, drift events"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Workspace tests
+        run: cargo test --workspace
+
+      - name: Clippy (zero warnings policy)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Build release
+        run: cargo build --release
+
+      - name: Smoke: contract lifecycle over a real socket
+        run: |
+          BIN=target/release/clonecraft
+          $BIN --version
+          $BIN --help > /dev/null
+          # record -> serve -> verified answers, exactly the README quick start
+          cat > /tmp/smoke.har <<'EOF'
+          {"log":{"entries":[
+            {"request":{"method":"GET","url":"http://shop.test/api/products/1"},
+             "response":{"status":200,"headers":[{"name":"Content-Type","value":"application/json"}],
+              "content":{"text":"{\"id\":1}"}}},
+            {"request":{"method":"GET","url":"http://shop.test/api/products/2"},
+             "response":{"status":200,"headers":[],
+              "content":{"text":"{\"id\":2}"}}}
+          ]}}
+          EOF
+          cd /tmp
+          $BIN record smoke.har --out smoke-contract.json
+          $BIN serve smoke-contract.json --port 7799 &
+          sleep 1
+          curl -sf http://127.0.0.1:7799/api/products/1 | grep -q '"id":1'
+          curl -s -D - http://127.0.0.1:7799/api/products/1 | grep -qi 'x-clonecraft-source: recorded'
+          curl -s -D - http://127.0.0.1:7799/api/products/99 | grep -qi 'x-clonecraft-source: template'
+          curl -s -D - http://127.0.0.1:7799/nowhere | grep -qi 'x-clonecraft-source: miss'
+          kill %1
+
+  static-aarch64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The TLS stack (rustls/ring) contains C code, so musl targets need a
+      # real musl cross compiler; cross provides it via prebuilt images.
+      - name: Install cross
+        run: cargo install cross --locked
+
+      - name: Cross-build aarch64 static binary
+        run: cross build --release --target aarch64-unknown-linux-musl

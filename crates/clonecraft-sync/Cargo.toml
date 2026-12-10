@@ -1,0 +1,15 @@
+[package]
+name = "clonecraft-sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Live loop for CloneCraft: watch, diff, apply, verify with a drift audit log"
+
+[dependencies]
+clonecraft-core.workspace = true
+clonecraft-capture.workspace = true
+clonecraft-db.workspace = true
+clonecraft-replay.workspace = true
+serde.workspace = true
+serde_json.workspace = true

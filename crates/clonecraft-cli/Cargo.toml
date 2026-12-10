@@ -1,0 +1,22 @@
+[package]
+name = "clonecraft-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "CloneCraft command line: record, mirror, serve, snapshot, watch, diff, mask, status"
+
+[[bin]]
+name = "clonecraft"
+path = "src/main.rs"
+
+[dependencies]
+clonecraft-core.workspace = true
+clonecraft-capture.workspace = true
+clonecraft-db.workspace = true
+clonecraft-replay.workspace = true
+clonecraft-sync.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# Integration tests drive the replay server over a real TCP socket.
