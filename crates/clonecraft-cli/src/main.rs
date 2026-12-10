@@ -16,6 +16,23 @@ use std::collections::HashSet;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Unix tools die silently on a closed stdout (SIGPIPE); Rust ignores the
+/// signal by default, which turns `clonecraft --help | head` into a panic with
+/// a backtrace note. Restore the default disposition so a closed pipe behaves
+/// the way every other command line tool does.
+#[cfg(unix)]
+fn reset_sigpipe() {
+    extern "C" {
+        fn signal(signum: i32, handler: usize) -> usize;
+    }
+    const SIGPIPE: i32 = 13;
+    const SIG_DFL: usize = 0;
+    unsafe { signal(SIGPIPE, SIG_DFL) };
+}
+
+#[cfg(not(unix))]
+fn reset_sigpipe() {}
+
 fn usage() -> String {
     format!(
         "clonecraft {VERSION} - live cloning of authorized systems\n\n\
@@ -92,6 +109,7 @@ fn parse_args(mut raw: impl Iterator<Item = String>) -> Result<Args, String> {
 }
 
 fn main() {
+    reset_sigpipe();
     let raw: Vec<String> = std::env::args().skip(1).collect();
     if raw.iter().any(|a| a == "--help" || a == "-h") {
         println!("{}", usage());
